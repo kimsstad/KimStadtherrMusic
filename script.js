@@ -3,6 +3,7 @@ const bootLog = document.getElementById("boot-log");
 const bootMessage = document.getElementById("boot-message");
 const bootActions = document.getElementById("boot-actions");
 const bootPrompt = document.getElementById("boot-prompt");
+const searchSignalButton = document.getElementById("search-signal");
 const enterSystemButton = document.getElementById("enter-system");
 const bootMeter = document.querySelector(".boot-meter");
 const bootScreen = document.querySelector('[data-screen="boot"]');
@@ -10,6 +11,7 @@ const systemScreen = document.querySelector('[data-screen="system"]');
 const systemDate = document.getElementById("system-date");
 const resetSystemButton = document.getElementById("reset-system");
 const nextTransmissionButton = document.getElementById("next-transmission");
+const systemMain = document.querySelector(".system-main");
 const navItems = Array.from(document.querySelectorAll(".nav-item"));
 const panels = Array.from(document.querySelectorAll(".panel"));
 const waveform = document.getElementById("waveform");
@@ -24,6 +26,7 @@ const archiveTriggers = Array.from(document.querySelectorAll(".archive-trigger")
 const contactConsole = document.getElementById("contact-console");
 const contactForm = document.getElementById("contact-form");
 const contactInput = document.getElementById("contact-input");
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
 const bootLines = [
   "UPLINK ESTABLISHED...",
@@ -61,7 +64,11 @@ bindEvents();
 function bindEvents() {
   enterSystemButton.addEventListener("click", beginEntrySequence);
   resetSystemButton.addEventListener("click", resetSystem);
-  nextTransmissionButton.addEventListener("click", goToNextPanel);
+  nextTransmissionButton.addEventListener("click", () => {
+    goToNextPanel();
+    systemMain.focus({ preventScroll: true });
+    systemMain.scrollIntoView({ block: "start" });
+  });
   bootScreen.addEventListener("click", handleBootClick);
 
   navItems.forEach((item) => {
@@ -77,16 +84,12 @@ function bindEvents() {
 
   archiveTriggers.forEach((trigger) => {
     trigger.addEventListener("click", () => {
-      const item = trigger.closest(".archive-item");
-      const isOpen = item.classList.contains("is-open");
-
-      document.querySelectorAll(".archive-item").forEach((entry) => {
-        entry.classList.remove("is-open");
+      const shouldOpen = trigger.getAttribute("aria-expanded") === "false";
+      archiveTriggers.forEach((entry) => {
+        const isOpen = entry === trigger && shouldOpen;
+        entry.setAttribute("aria-expanded", String(isOpen));
+        document.getElementById(entry.getAttribute("aria-controls")).hidden = !isOpen;
       });
-
-      if (!isOpen) {
-        item.classList.add("is-open");
-      }
     });
   });
 
@@ -157,6 +160,7 @@ function startBootSequence() {
       if (step.showActions) {
         bootActions.hidden = false;
         bootState = "ready";
+        enterSystemButton.focus();
       }
     }, elapsed);
 
@@ -192,6 +196,10 @@ function clearEntryTimers() {
 }
 
 function handleGlobalKeys(event) {
+  if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) {
+    return;
+  }
+
   if (bootState === "ready" && event.key === "Enter") {
     beginEntrySequence();
     return;
@@ -203,7 +211,8 @@ function handleGlobalKeys(event) {
     return;
   }
 
-  if (systemScreen.classList.contains("is-hidden")) {
+  if (systemScreen.classList.contains("is-hidden") ||
+      document.activeElement.matches("input, textarea, select, [contenteditable], [role='slider']")) {
     return;
   }
 
@@ -235,6 +244,7 @@ function activateSystem() {
   bootScreen.classList.add("is-hidden");
   systemScreen.classList.remove("is-hidden");
   showPanel(activePanel);
+  systemMain.focus();
 }
 
 function beginEntrySequence() {
@@ -272,13 +282,16 @@ function resetSystem() {
   transmissionLoading.classList.remove("is-hidden");
   transmissionContent.classList.add("is-hidden");
   runBootSequence();
+  searchSignalButton.focus();
 }
 
 function showPanel(panelName) {
   activePanel = panelName;
 
   navItems.forEach((item) => {
-    item.classList.toggle("is-active", item.dataset.panelTarget === panelName);
+    const isActive = item.dataset.panelTarget === panelName;
+    item.classList.toggle("is-active", isActive);
+    item.setAttribute("aria-current", String(isActive));
   });
 
   panels.forEach((panel) => {
@@ -323,9 +336,10 @@ function createWaveformBars() {
 function animateWaveform() {
   const bars = waveform.querySelectorAll(".waveform-bar");
   const activeCount = Math.round((playbackProgress / 100) * bars.length);
+  const animateBars = isPlaying && !reducedMotion.matches;
 
   bars.forEach((bar, index) => {
-    const base = isPlaying ? 24 + Math.random() * 66 : 28 + Math.abs(Math.sin(index * 0.8)) * 46;
+    const base = animateBars ? 24 + Math.random() * 66 : 28 + Math.abs(Math.sin(index * 0.8)) * 46;
     bar.style.height = `${base}%`;
     bar.classList.toggle("is-active", index < activeCount);
   });
@@ -339,6 +353,7 @@ function togglePlayback() {
 
   isPlaying = true;
   playToggle.textContent = "■";
+  playToggle.setAttribute("aria-label", "Stop transmission");
   animateWaveform();
   waveformInterval = window.setInterval(animateWaveform, 220);
   playbackInterval = window.setInterval(() => {
@@ -355,6 +370,7 @@ function togglePlayback() {
 function stopPlayback() {
   isPlaying = false;
   playToggle.textContent = "▶";
+  playToggle.setAttribute("aria-label", "Play transmission");
   window.clearInterval(playbackInterval);
   window.clearInterval(waveformInterval);
   playbackInterval = null;

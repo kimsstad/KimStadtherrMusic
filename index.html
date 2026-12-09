@@ -3,31 +3,34 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#100e0e">
   <meta name="description" content="Kim Stadtherr transmission interface. Receive music, subject files, and contact requests through an intercepted signal system.">
   <title>Kim Stadtherr | Transmission Interface</title>
-  <link rel="icon" type="image/png" href="resources/pics/favicon.png">
+  <link rel="icon" type="image/png" sizes="64x64" href="resources/pics/favicon.png?v=2">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <div class="screen-noise" aria-hidden="true"></div>
-  <div class="scanlines" aria-hidden="true"></div>
-  <div class="screen-vignette" aria-hidden="true"></div>
-
-  <div class="app-shell">
-    <section class="boot-screen" data-screen="boot" aria-live="polite">
+  <main class="app-shell">
+    <section class="boot-screen" data-screen="boot" aria-label="Signal search">
       <div class="boot-panel">
-        <div class="boot-status" id="boot-status">NO SIGNAL</div>
+        <div class="site-identity boot-identity">
+          <span class="site-name">Kim Stadtherr</span>
+          <span class="site-subtitle">Transmission Interface</span>
+        </div>
+        <h1 class="boot-status" id="boot-status" aria-live="polite">NO SIGNAL</h1>
         <div class="boot-meter" aria-hidden="true">
           <span class="boot-meter__beam"></span>
         </div>
-        <p class="boot-prompt" id="boot-prompt">CLICK OR PRESS ANY KEY TO SEARCH FOR SIGNAL</p>
-        <div class="boot-log" id="boot-log"></div>
-        <div class="boot-message" id="boot-message" hidden>
-          <p>YOU WERE NOT MEANT TO STAY BURIED</p>
+        <div class="boot-prompt" id="boot-prompt">
+          <button class="terminal-action" type="button" id="search-signal">&gt; SEARCH FOR SIGNAL</button>
+          <p class="boot-hint">OR PRESS ANY KEY</p>
         </div>
+        <div class="boot-log" id="boot-log"></div>
+        <h1 class="boot-message" id="boot-message" hidden>YOU WERE NOT MEANT TO STAY BURIED</h1>
         <div class="boot-actions" id="boot-actions" hidden>
           <button class="terminal-action" id="enter-system" type="button">&gt; ENTER SYSTEM</button>
           <p class="boot-hint">PRESS ENTER OR CLICK TO ENTER SYSTEM</p>
@@ -37,47 +40,44 @@
 
     <section class="system-screen is-hidden" data-screen="system" aria-label="Transmission system">
       <header class="system-header">
+        <div class="site-identity">
+          <span class="site-name">Kim Stadtherr</span>
+          <span class="site-subtitle">Transmission Interface</span>
+        </div>
         <div class="system-status">
-          <button class="reset-link" id="reset-system" type="button">&gt; RESET SIGNAL</button>
           <p>STATUS: <span class="signal-active">ACTIVE</span></p>
           <p>UPLINK: SECURE</p>
         </div>
         <div class="system-meta">
           <p class="recording-indicator"><span class="record-dot"></span> REC</p>
           <p id="system-date"></p>
+          <button class="reset-link" id="reset-system" type="button">&gt; RESET SIGNAL</button>
         </div>
       </header>
 
       <div class="system-layout">
-        <aside class="system-nav" aria-label="Transmission directory">
+        <nav class="system-nav" aria-label="Transmission directory">
           <div class="nav-label">DIRECTORY_</div>
-          <button class="nav-item is-active" type="button" data-panel-target="transmission">
-            <span class="nav-bracket">[</span>
+          <button class="nav-item is-active" type="button" data-panel-target="transmission" aria-controls="panel-transmission" aria-current="true">
+            <span class="nav-key" aria-hidden="true">1</span>
             <span>TRANSMISSION 001</span>
-            <span class="nav-bracket">]</span>
           </button>
-          <button class="nav-item" type="button" data-panel-target="archive">
-            <span class="nav-bracket">[</span>
+          <button class="nav-item" type="button" data-panel-target="archive" aria-controls="panel-archive">
+            <span class="nav-key" aria-hidden="true">2</span>
             <span>ARCHIVE</span>
-            <span class="nav-bracket">]</span>
           </button>
-          <button class="nav-item" type="button" data-panel-target="subject">
-            <span class="nav-bracket">[</span>
+          <button class="nav-item" type="button" data-panel-target="subject" aria-controls="panel-subject">
+            <span class="nav-key" aria-hidden="true">3</span>
             <span>SUBJECT FILE</span>
-            <span class="nav-bracket">]</span>
           </button>
-          <button class="nav-item" type="button" data-panel-target="contact">
-            <span class="nav-bracket">[</span>
+          <button class="nav-item" type="button" data-panel-target="contact" aria-controls="panel-contact">
+            <span class="nav-key" aria-hidden="true">4</span>
             <span>TRANSMISSION REQUEST</span>
-            <span class="nav-bracket">]</span>
           </button>
-          <div class="key-hints">
-            <p>KEYS: 1 2 3 4</p>
-            <p>ARROWS: CYCLE</p>
-          </div>
-        </aside>
+          <p class="key-hints"><kbd>←</kbd> <kbd>→</kbd> Cycle directory</p>
+        </nav>
 
-        <main class="system-main">
+        <div class="system-main" tabindex="-1">
           <section class="panel is-active" id="panel-transmission" data-panel="transmission">
             <div class="panel-transition-copy" id="transmission-loading">
               <p>ACCESSING FILE...</p>
@@ -86,11 +86,13 @@
 
             <div class="panel-body is-hidden" id="transmission-content">
               <div class="transmission-layout">
-                <div class="transmission-copy">
-                  <p class="eyebrow">[ TRANSMISSION 001 ]</p>
+                <div class="transmission-intro">
+                  <p class="eyebrow">TRANSMISSION 001</p>
                   <h1 class="transmission-title">SAVE_ME</h1>
                   <p class="transmission-status">STATUS: PRIORITY SIGNAL</p>
                   <p class="transmission-line">THIS IS THE FIRST CALL.</p>
+                </div>
+                <div class="transmission-controls">
                   <div class="transmission-file-row">
                     <span>[ FILE ACTIVE ]</span>
                     <div class="transmission-meta">
@@ -118,46 +120,47 @@
                       </div>
                     </div>
                   </div>
-                  <div class="link-cluster">
-                    <p class="eyebrow">EXTERNAL CHANNELS</p>
-                    <div class="stacked-links">
-                      <a href="#" class="terminal-link">&gt; SPOTIFY</a>
-                      <a href="#" class="terminal-link">&gt; APPLE MUSIC</a>
-                      <a href="#" class="terminal-link">&gt; YOUTUBE</a>
-                    </div>
+                </div>
+                <figure class="signal-visual">
+                  <div class="signal-frame media-frame">
+                    <img src="resources/pics/saveme.webp" width="3648" height="3648" alt="Transmission artwork for Save Me">
                   </div>
-                  <div class="system-note">
-                    <p>[ SYSTEM NOTE ]</p>
-                    <p>EACH FILE IS A TRANSMISSION.</p>
-                    <p>YOU ARE NOT BROWSING.</p>
-                    <p>YOU ARE RECEIVING.</p>
+                  <figcaption class="signal-caption">
+                    <span>SIGNAL VISUAL</span>
+                    <span class="recording-indicator"><span class="record-dot"></span> LIVE</span>
+                  </figcaption>
+                </figure>
+                <div class="link-cluster">
+                  <p class="eyebrow">EXTERNAL CHANNELS</p>
+                  <div class="channel-links">
+                    <a href="#" class="terminal-link">&gt; SPOTIFY</a>
+                    <a href="#" class="terminal-link">&gt; APPLE MUSIC</a>
+                    <a href="#" class="terminal-link">&gt; YOUTUBE</a>
                   </div>
                 </div>
-                <aside class="signal-visual">
-                  <p class="eyebrow">SIGNAL VISUAL</p>
-                  <div class="signal-frame">
-                    <img src="resources/pics/saveme.webp" alt="Transmission artwork for Save Me">
-                    <div class="signal-live">LIVE</div>
-                  </div>
-                </aside>
+                <div class="system-note">
+                  <p class="eyebrow">SYSTEM NOTE</p>
+                  <p>EACH FILE IS A TRANSMISSION. YOU ARE NOT BROWSING. YOU ARE RECEIVING.</p>
+                </div>
               </div>
             </div>
           </section>
 
           <section class="panel" id="panel-archive" data-panel="archive">
-            <div class="panel-intro">
-              <p>ACCESSING SECURE ARCHIVE...</p>
+            <header class="panel-heading">
+              <p class="eyebrow">ACCESSING SECURE ARCHIVE...</p>
+              <h1>Archive</h1>
               <p>SIGNALS STORED. NOT ALL RECOVERED.</p>
-            </div>
+            </header>
             <div class="archive-list">
               <article class="archive-item" data-track="001">
-                <button class="archive-trigger" type="button">
+                <button class="archive-trigger" type="button" aria-expanded="false" aria-controls="archive-detail-001">
                   <span class="archive-code">001</span>
                   <span class="archive-title">SAVE ME</span>
                   <span class="archive-status">PRIORITY SIGNAL</span>
-                  <span class="archive-action">&gt; ACCESS</span>
+                  <span class="archive-action" aria-hidden="true"></span>
                 </button>
-                <div class="archive-detail">
+                <div class="archive-detail" id="archive-detail-001" hidden>
                   <p>PRIMARY TRANSMISSION RESTORED. CHANNELS OPEN.</p>
                   <div class="archive-streams">
                     <span>STREAM:</span>
@@ -168,13 +171,13 @@
                 </div>
               </article>
               <article class="archive-item" data-track="002">
-                <button class="archive-trigger" type="button">
+                <button class="archive-trigger" type="button" aria-expanded="false" aria-controls="archive-detail-002">
                   <span class="archive-code">002</span>
                   <span class="archive-title">EMPTY TOMB</span>
                   <span class="archive-status">BROADCASTING</span>
-                  <span class="archive-action">&gt; ACCESS</span>
+                  <span class="archive-action" aria-hidden="true"></span>
                 </button>
-                <div class="archive-detail">
+                <div class="archive-detail" id="archive-detail-002" hidden>
                   <p>FILE FRAGMENT PRESENT. RESPONSE WINDOW DETECTED.</p>
                   <div class="archive-streams">
                     <span>STREAM:</span>
@@ -185,13 +188,13 @@
                 </div>
               </article>
               <article class="archive-item" data-track="003">
-                <button class="archive-trigger" type="button">
+                <button class="archive-trigger" type="button" aria-expanded="false" aria-controls="archive-detail-003">
                   <span class="archive-code">003</span>
                   <span class="archive-title">COMING HOME</span>
                   <span class="archive-status">STORED</span>
-                  <span class="archive-action">&gt; ACCESS</span>
+                  <span class="archive-action" aria-hidden="true"></span>
                 </button>
-                <div class="archive-detail">
+                <div class="archive-detail" id="archive-detail-003" hidden>
                   <p>SIGNAL INTACT. LOW INTERFERENCE. MEMORY LOAD STABLE.</p>
                   <div class="archive-streams">
                     <span>STREAM:</span>
@@ -202,13 +205,13 @@
                 </div>
               </article>
               <article class="archive-item" data-track="004">
-                <button class="archive-trigger" type="button">
+                <button class="archive-trigger" type="button" aria-expanded="false" aria-controls="archive-detail-004">
                   <span class="archive-code">004</span>
                   <span class="archive-title">RUN AWAY</span>
                   <span class="archive-status">UNSTABLE</span>
-                  <span class="archive-action">&gt; ACCESS</span>
+                  <span class="archive-action" aria-hidden="true"></span>
                 </button>
-                <div class="archive-detail">
+                <div class="archive-detail" id="archive-detail-004" hidden>
                   <p>CHANNEL FLICKER PRESENT. PLAYBACK MAY DRIFT.</p>
                   <div class="archive-streams">
                     <span>STREAM:</span>
@@ -219,13 +222,13 @@
                 </div>
               </article>
               <article class="archive-item" data-track="005">
-                <button class="archive-trigger" type="button">
+                <button class="archive-trigger" type="button" aria-expanded="false" aria-controls="archive-detail-005">
                   <span class="archive-code">005</span>
                   <span class="archive-title">ANYONE OUT THERE</span>
                   <span class="archive-status">SIGNAL LOST</span>
-                  <span class="archive-action">&gt; ACCESS</span>
+                  <span class="archive-action" aria-hidden="true"></span>
                 </button>
-                <div class="archive-detail">
+                <div class="archive-detail" id="archive-detail-005" hidden>
                   <p>RESPONSE TRACE DETECTED. TRANSMISSION NOT FULLY RETURNED.</p>
                   <div class="archive-streams">
                     <span>STREAM:</span>
@@ -239,10 +242,10 @@
           </section>
 
           <section class="panel" id="panel-subject" data-panel="subject">
-            <div class="subject-header">
-              <p class="eyebrow">[ SUBJECT FILE ]</p>
-              <p>STATUS: ACTIVE</p>
-            </div>
+            <header class="panel-heading">
+              <p class="eyebrow">STATUS: ACTIVE</p>
+              <h1>Subject File</h1>
+            </header>
             <div class="subject-layout">
               <div class="subject-copy">
                 <div class="subject-fragments">
@@ -270,10 +273,12 @@
                 </div>
               </div>
               <aside class="subject-aside">
-                <div class="subject-frame">
-                  <img src="resources/pics/aboutpic.webp" alt="Kim Stadtherr portrait">
-                  <div class="subject-corruption">[ IMAGE DATA CORRUPTED ]</div>
-                </div>
+                <figure class="subject-frame">
+                  <div class="media-frame">
+                    <img src="resources/pics/aboutpic.webp" width="1080" height="1080" loading="lazy" alt="Kim Stadtherr portrait">
+                  </div>
+                  <figcaption class="signal-caption">[ IMAGE DATA CORRUPTED ]</figcaption>
+                </figure>
                 <div class="subject-stats">
                   <p>CURRENT STATE</p>
                   <div><span>ORIGIN:</span> <span>NAMIBIA</span></div>
@@ -288,10 +293,10 @@
           </section>
 
           <section class="panel" id="panel-contact" data-panel="contact">
-            <div class="contact-header">
-              <p class="eyebrow">[ TRANSMISSION REQUEST ]</p>
+            <header class="panel-heading">
+              <h1>Transmission Request</h1>
               <p>INITIATE CONTACT. OPEN CHANNEL. SEND SIGNAL.</p>
-            </div>
+            </header>
             <div class="contact-console" id="contact-console" aria-live="polite">
               <p>&gt; SYS: CONNECTION SECURE.</p>
               <p>&gt; SYS: AWAITING INPUT...</p>
@@ -315,7 +320,7 @@
               </div>
             </div>
           </section>
-        </main>
+        </div>
       </div>
 
       <footer class="system-footer">
@@ -324,7 +329,7 @@
         <p>SOURCE: KIM STADTHERR</p>
       </footer>
     </section>
-  </div>
+  </main>
 
   <script src="script.js"></script>
 </body>
